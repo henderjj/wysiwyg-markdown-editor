@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.4]
+
+### Changed
+
+- Merged 4 Dependabot dependency updates since v1.13.3:
+  - Bump cross-spawn from 7.0.6 to 7.1.2 (#110)
+  - Bump vite from 8.3.8 to 8.4.0 in the vite group (#108)
+  - Bump the tiptap group with 13 updates (#107)
+  - Bump mermaid from 12.3.0 to 12.4.0 in the production-minor-patch group (#109)
+
+### Other changes
+
+- Weekly dependency updates (2026-12-09) (#112)
+- Weekly dependency updates (2026-12-02) (#111)
+
 ## [1.13.3]
 
 ### Changed
