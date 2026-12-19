@@ -61,3 +61,13 @@ describe('path helpers', () => {
     expect(joinPath('\\\\server\\share\\dir', '..\\..\\x.png')).toBe('\\\\server\\share\\x.png')
   })
 })
+
+describe('previewImageSrc (web build)', () => {
+  it('keeps web and data URLs and drops unsafe or unresolvable ones', async () => {
+    const { previewImageSrc } = await import('./localImages')
+    expect(previewImageSrc('https://x.test/a.png')).toBe('https://x.test/a.png')
+    expect(previewImageSrc('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA')
+    expect(previewImageSrc('javascript:alert(1)')).toBe('')
+    expect(previewImageSrc('images/a.png')).toBe('')
+  })
+})

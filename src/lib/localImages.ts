@@ -142,3 +142,16 @@ export function resolveImageSourcesInHtml(html: string): string {
   })
   return root.innerHTML
 }
+
+/** Schemes an image preview may load: web, inline data, and the local-file asset protocol. */
+const PREVIEW_SAFE_RE = /^(?:https?:|data:image\/|blob:|asset:)/i
+
+/**
+ * `displayImageSrc()` for a src typed into a form (the image dialog preview).
+ * Anything that doesn't resolve to a known-safe scheme -- `javascript:`, a bare
+ * relative path in the web build -- yields '' so it is never loaded.
+ */
+export function previewImageSrc(src: string): string {
+  const url = displayImageSrc(src)
+  return PREVIEW_SAFE_RE.test(url) ? url : ''
+}
