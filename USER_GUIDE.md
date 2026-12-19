@@ -227,6 +227,8 @@ You can also select part of a code block, or part of an `inline code` span, and 
 
 The editor renders [Mermaid](https://mermaid.js.org/) diagrams — flowcharts, sequence diagrams, Gantt charts, pie charts, class and state diagrams, and more — from ordinary Markdown code fences.
 
+Diagrams are drawn with Mermaid 13. From version 1.14.0 they have a new look compared with earlier versions of the editor: Mermaid's redesigned light and dark themes, a new default font (Arimo, falling back to Arial or Helvetica), and edge labels drawn as small boxed tags on the line rather than as plain text. Your diagram source does not change, and existing diagrams need no edits; only their appearance is different.
+
 ### Inserting a Diagram
 
 Click the **Diagram** button on the toolbar to insert a starter flowchart. You can also open any Markdown file that contains a ` ```mermaid ` code block and it will render automatically.
@@ -238,7 +240,7 @@ Each diagram has two modes:
 - **Graph view** (the default) — the rendered diagram, shown read-only. Hover over it to reveal the **⤢ Expand** and **✎ Edit** buttons.
 - **Source view** — the raw Mermaid text, fully editable. Click **✎ Edit** (or double-click the diagram) to switch to it.
 
-While editing, click **◧ View** or press `Escape` to render the diagram again with your changes. Diagrams follow the app theme automatically and re-render when you switch between light and dark mode.
+While editing, click **◧ View** or press `Escape` to render the diagram again with your changes. Diagrams follow the app theme automatically, using Mermaid's light theme in light mode and its dark theme in dark mode, and re-render when you switch between the two.
 
 If the Mermaid source contains a syntax error, the diagram area shows the error message instead of a broken image — switch back to Edit to fix the source.
 

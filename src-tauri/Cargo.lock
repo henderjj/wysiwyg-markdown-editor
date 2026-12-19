@@ -4923,7 +4923,7 @@ dependencies = [
 
 [[package]]
 name = "wysiwyg-markdown"
-version = "1.13.4"
+version = "1.14.0"
 dependencies = [
  "serde",
  "serde_json",
