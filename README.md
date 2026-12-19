@@ -16,7 +16,7 @@ Users interact with a familiar rich-text interface while the application maintai
 - **Code blocks** — fenced blocks with syntax highlighting (highlight.js) and 40+ language options (including PowerShell), plus a hover **Copy** button for the raw contents
 - **Mermaid diagrams** — ` ```mermaid ` blocks render as read-only diagrams with Mermaid 13 (redesigned light and dark themes that follow the app theme, the Arimo font, and edge labels drawn as boxed tags), with a per-block toggle to edit the raw source and re-render, plus an expanded viewer (**⤢ Expand** / `Alt+Enter`) with mouse-wheel zoom and click-drag pan
 - **Links** — a link dialog for inserting, editing and removing links, with a picker for linking to a heading in the same document; the 🔗 button edits the link under the cursor
-- **Images** — insert and edit via a dialog, with a floating toolbar when selected (images display in-editor from `http(s)://` URLs; see [Known Limitations](#known-limitations))
+- **Images** — insert and edit via a dialog, with a floating toolbar when selected (web URLs display everywhere; in the desktop app, relative paths resolve against the document's folder and absolute or `file:///` paths display too)
 - **Following links** — Ctrl+Click (Cmd+Click on macOS) follows a link; a plain click edits the link text, and hovering shows the URL and how to follow it. `[text](#heading-slug)` jumps to that heading (GitHub-style slugs), so a table of contents works; web links open in the browser
 - **Blockquotes and horizontal rules**
 - **Review comments** — comment on selected text or at the cursor (Ctrl+Shift+M), typed directly into a comment bubble that also shows on hover or when the cursor is in a comment, with edit and delete buttons; stored in the file as [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit) (`{==text==}{>>comment<<}`); optional author and timestamp set in **Options > Preferences** (Ctrl+,), with the author defaulting to the OS account name in the desktop app
@@ -212,11 +212,7 @@ Markdown file  →  markdownToHtml()  →  TipTap editor  →  htmlToMarkdown() 
 
 ## Known Limitations
 
-**Relative and local image paths do not render in the editor.** A reference such as `![Diagram](images/diagram.png)` is resolved by the webview against the application's own origin rather than against the directory of the open document, so it shows as a broken image. Images referenced by a full `http(s)://` URL display normally.
-
-The Markdown itself is unaffected — the reference is preserved verbatim on save and renders correctly wherever paths resolve relative to the document, such as GitHub. Only the in-editor preview is affected. (The screenshot at the top of this README is exactly such a reference, which is why it renders here but would not render if you opened this file in the editor.)
-
-Fixing this needs two things: resolving relative paths against the open document's directory, and enabling Tauri's asset protocol so the webview is permitted to load local files at all. The browser build is more constrained still, since the File System Access API provides a file handle rather than a path.
+**Local images display only in the desktop app.** The browser build gets a file handle rather than a path from the File System Access API, so it cannot find files next to the document; there, only `http(s)://` images display. Relative images in a document that has never been saved also show a placeholder until it is saved.
 
 **Setext (underline-style) headings are not supported.** `Title` followed by a line of `===` is read as two paragraphs. Note that the `---` form is worse: `Title` followed by `---` becomes a paragraph plus a horizontal rule, because the `---` is matched as a thematic break first. Use ATX headings (`# Title`) instead.
 
