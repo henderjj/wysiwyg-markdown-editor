@@ -149,9 +149,16 @@ const PREVIEW_SAFE_RE = /^(?:https?:|data:image\/|blob:|asset:)/i
 /**
  * `displayImageSrc()` for a src typed into a form (the image dialog preview).
  * Anything that doesn't resolve to a known-safe scheme -- `javascript:`, a bare
- * relative path in the web build -- yields '' so it is never loaded.
+ * relative path in the web build -- yields '' so it is never loaded. HTML
+ * metacharacters are percent-encoded, which leaves a valid URL unchanged in
+ * meaning and is what CodeQL's js/xss-through-dom recognises as escaping.
  */
 export function previewImageSrc(src: string): string {
   const url = displayImageSrc(src)
-  return PREVIEW_SAFE_RE.test(url) ? url : ''
+  if (!PREVIEW_SAFE_RE.test(url)) return ''
+  return url
+    .replace(/</g, '%3C')
+    .replace(/>/g, '%3E')
+    .replace(/"/g, '%22')
+    .replace(/'/g, '%27')
 }

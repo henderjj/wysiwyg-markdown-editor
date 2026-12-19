@@ -69,5 +69,6 @@ describe('previewImageSrc (web build)', () => {
     expect(previewImageSrc('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA')
     expect(previewImageSrc('javascript:alert(1)')).toBe('')
     expect(previewImageSrc('images/a.png')).toBe('')
+    expect(previewImageSrc('https://x.test/a"b<c>.png')).toBe('https://x.test/a%22b%3Cc%3E.png')
   })
 })
