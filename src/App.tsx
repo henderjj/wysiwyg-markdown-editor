@@ -28,6 +28,7 @@ import {
   watchFileHandle,
 } from './lib/markdown'
 import { buildPrintDocument, inlineMermaidDiagrams, printHtmlDocument } from './lib/print'
+import { resolveImageSourcesInHtml, setImageDocumentPath } from './lib/localImages'
 import { markdownToHtml } from './lib/markdownParser'
 import { pasteAsMarkdown } from './lib/pasteAsMarkdown'
 import { readClipboardText, writeClipboardText } from './lib/clipboard'
@@ -245,6 +246,13 @@ function App() {
   useEffect(() => {
     showPreviewRef.current = showPreview
   }, [showPreview])
+
+  // Relative image paths resolve against the active document's folder. The
+  // tab-switch and open paths also set this before setContent() so images load
+  // first time; this catches everything else (Save As, session restore, CLI open).
+  useEffect(() => {
+    setImageDocumentPath(getFilePath(activeDocId) ?? activeDoc?.filePath)
+  }, [activeDocId, activeDoc?.filePath])
 
 
   useEffect(() => {
@@ -593,7 +601,7 @@ function App() {
     if (!editorRef.current) return
     const baseName = (activeDocRef.current?.filename || 'document.md').replace(/\.md$/, '')
     try {
-      const bodyHtml = await inlineMermaidDiagrams(editorRef.current.getHTML())
+      const bodyHtml = await inlineMermaidDiagrams(resolveImageSourcesInHtml(editorRef.current.getHTML()))
       await printHtmlDocument(buildPrintDocument(bodyHtml, baseName))
     } catch {
       showNotification('Could not print this document')
@@ -710,6 +718,7 @@ function App() {
     const doc = documents.find((d) => d.id === docId)
     if (editorRef.current && doc) {
       isLoadingContentRef.current = true
+      setImageDocumentPath(getFilePath(docId) ?? doc.filePath)
       const html = doc.content ? markdownToHtml(doc.content) : '<p></p>'
       editorRef.current.commands.setContent(html, { emitUpdate: false })
       clearEditorHistory(editorRef.current)
@@ -1002,6 +1011,7 @@ function App() {
       ))
       if (editorRef.current) {
         isLoadingContentRef.current = true
+        setImageDocumentPath(filePath)
         const html = markdownToHtml(content)
         editorRef.current.commands.setContent(html, { emitUpdate: false })
         clearEditorHistory(editorRef.current)
@@ -1032,6 +1042,7 @@ function App() {
     setActiveDocId(newDoc.id)
     if (editorRef.current) {
       isLoadingContentRef.current = true
+      setImageDocumentPath(filePath)
       const html = markdownToHtml(content)
       editorRef.current.commands.setContent(html, { emitUpdate: false })
       clearEditorHistory(editorRef.current)

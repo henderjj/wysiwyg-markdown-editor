@@ -25,6 +25,7 @@ import { MenuBar } from './MenuBar'
 import { FloatingTableToolbar } from './FloatingTableToolbar'
 import { FloatingImageToolbar } from './FloatingImageToolbar'
 import { ImageDialog } from './ImageDialog'
+import { displayImageSrc, onImageBaseChange } from '../../lib/localImages'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { SearchReplace } from '../../extensions/search-replace'
 import { HtmlEntity } from '../../extensions/html-entity'
@@ -446,7 +447,8 @@ function createExtensions(
     TableCell,
     Image.extend({
       addNodeView() {
-        return ({ node }) => {
+        return ({ node: initialNode }) => {
+          let node = initialNode
           const dom = document.createElement('span')
           dom.style.display = 'inline-block'
           dom.style.verticalAlign = 'bottom'
@@ -454,9 +456,13 @@ function createExtensions(
           const img = document.createElement('img')
           img.className = 'max-w-full'
           img.style.display = 'block'
-          img.src = node.attrs.src || ''
+          // The node keeps the path exactly as written in the markdown; only the
+          // displayed <img> is pointed at a loadable URL (see lib/localImages.ts).
+          const setSrc = () => { img.src = displayImageSrc(node.attrs.src || '') }
+          setSrc()
           img.alt = node.attrs.alt || ''
           if (node.attrs.title) img.title = node.attrs.title
+          const stopWatchingBase = onImageBaseChange(setSrc)
 
           const placeholder = document.createElement('span')
           placeholder.style.display = 'none'
@@ -532,7 +538,8 @@ function createExtensions(
             update(updatedNode) {
               if (updatedNode.type.name !== 'image') return false
 
-              img.src = updatedNode.attrs.src || ''
+              node = updatedNode
+              setSrc()
               img.alt = updatedNode.attrs.alt || ''
               if (updatedNode.attrs.title) img.title = updatedNode.attrs.title
 
@@ -542,6 +549,9 @@ function createExtensions(
               placeholder.style.display = 'none'
 
               return true
+            },
+            destroy() {
+              stopWatchingBase()
             },
           }
         }

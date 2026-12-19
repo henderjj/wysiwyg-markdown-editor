@@ -1015,3 +1015,21 @@ describe('comment metadata', () => {
     expect(replaceCommentBody(' old ', 'new')).toBe('new')
   })
 })
+
+describe('angle-bracket destinations', () => {
+  it('drops the brackets from an image src', () => {
+    expect(markdownToHtml('![](<C:\\pics\\abs folder\\a.png>)'))
+      .toContain('<img src="C:\\pics\\abs folder\\a.png" alt="">')
+  })
+
+  it('drops the brackets from a link href', () => {
+    expect(markdownToHtml('[doc](<my doc.md>)')).toContain('<a href="my doc.md">doc</a>')
+  })
+
+  it('round-trips a path with spaces without growing escapes', () => {
+    const md = '![shot](<C:\\pics\\abs folder\\a.png>)\n'
+    const once = htmlToMarkdown(markdownToHtml(md))
+    expect(once).toBe(md)
+    expect(htmlToMarkdown(markdownToHtml(once))).toBe(md)
+  })
+})

@@ -71,7 +71,7 @@ Press `Ctrl+P` or use **File > Print** to print the current document.
 
 Printing produces a clean document rather than a picture of the editor: the menu bar, toolbar, tab bar and status bar are all left out, and the whole document prints across as many pages as it needs. The output is styled the same way as **Export as HTML**, and is always light even when the app is in dark mode. Mermaid diagrams print as rendered diagrams rather than as their source, and the document name is used for the print header and as the default filename when you print to PDF.
 
-Page breaks avoid splitting code blocks, tables, block quotes and images wherever possible, and a table that runs over a page boundary repeats its header row. Note that local and relative image paths are not resolved, so an image that looks broken in the editor will also be blank in print; images with `http(s)://` addresses print normally.
+Page breaks avoid splitting code blocks, tables, block quotes and images wherever possible, and a table that runs over a page boundary repeats its header row. Images print as they appear in the editor, including local and relative images in the desktop app.
 
 ---
 
@@ -168,11 +168,15 @@ When you click on an image in the editor, a floating toolbar appears that lets y
 
 Images with a full web address — anything starting `https://` or `http://` — display normally in the editor.
 
-**Images stored alongside your document do not currently display.** If a file contains a relative reference such as `![Diagram](images/diagram.png)`, or a path to a file on your computer, the editor shows a broken image placeholder instead of the picture.
+In the desktop app, images stored on your computer display too:
 
-This is a known limitation rather than a problem with your file. The reference itself is preserved exactly as written — it is saved back to the `.md` file untouched, and it will display correctly anywhere that resolves paths relative to the document, such as GitHub or a static site generator. Only the in-editor preview is affected.
+- **Relative paths** such as `![Diagram](images/diagram.png)` or `![Logo](../assets/logo.png)` are found relative to the folder the document is saved in, the same way GitHub resolves them.
+- **Full paths** such as `C:\Pictures\photo.jpg`, `/home/me/photo.jpg` or `file:///C:/Pictures/photo.jpg` display as they are.
+- Spaces can be written as `%20` (`my%20photo.png`) or the path wrapped in angle brackets (`<my photo.png>`).
 
-If you need to see the image while editing, use the full web address of a hosted copy.
+The path is always saved back to the `.md` file exactly as you wrote it; the editor only works out where the picture is in order to show it. A new document that hasn't been saved yet has no folder, so its relative images appear as a placeholder until you save it, and then they appear straight away.
+
+The browser version of the editor can't read files from your computer by path, so there only web addresses display. A local image that can't be found shows a placeholder with its alt text.
 
 ---
 

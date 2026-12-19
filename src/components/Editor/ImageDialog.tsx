@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { previewImageSrc } from '../../lib/localImages'
 
 interface ImageDialogProps {
   isOpen: boolean
@@ -13,6 +14,7 @@ export function ImageDialog({ isOpen, onClose, onSubmit, initialSrc = '', initia
   const [src, setSrc] = useState(initialSrc)
   const [alt, setAlt] = useState(initialAlt)
   const [previewStatus, setPreviewStatus] = useState<'empty' | 'loading' | 'loaded' | 'error'>('empty')
+  const previewUrl = previewImageSrc(src.trim())
   const [imageDimensions, setImageDimensions] = useState<{ w: number; h: number } | null>(null)
 
   useEffect(() => {
@@ -108,11 +110,11 @@ export function ImageDialog({ isOpen, onClose, onSubmit, initialSrc = '', initia
             {previewStatus === 'empty' && (
               <span className="text-sm text-gray-400 dark:text-gray-500">No image URL</span>
             )}
-            {previewStatus === 'loading' && (
+            {previewStatus === 'loading' && previewUrl && (
               <>
                 <span className="text-sm text-gray-400 dark:text-gray-500">Loading...</span>
                 <img
-                  src={src.trim()}
+                  src={previewUrl}
                   alt={alt || 'Preview'}
                   className="hidden"
                   onLoad={(e) => {
@@ -126,12 +128,12 @@ export function ImageDialog({ isOpen, onClose, onSubmit, initialSrc = '', initia
             )}
             {previewStatus === 'loaded' && (
               <img
-                src={src.trim()}
+                src={previewUrl}
                 alt={alt || 'Preview'}
                 className="max-w-full max-h-full object-contain"
               />
             )}
-            {previewStatus === 'error' && (
+            {(previewStatus === 'error' || (previewStatus === 'loading' && !previewUrl)) && (
               <span className="text-sm text-red-400 dark:text-red-500">Failed to load image</span>
             )}
           </div>

@@ -494,11 +494,16 @@ function parseInline(text: string): string {
   // Strikethrough
   result = result.replace(/~~(.+?)~~/g, '<s>$1</s>')
 
-  // Images (must come before links so ![alt](url) isn't matched as a link)
-  result = result.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
+  // Images (must come before links so ![alt](url) isn't matched as a link).
+  // A destination may be wrapped in <...> (CommonMark), which is how paths
+  // with spaces are written -- and how Turndown exports them. The brackets
+  // are syntax, not part of the URL; `<` and `>` are already entity-escaped here.
+  result = result.replace(/!\[([^\]]*)\]\((?:&lt;(.*?)&gt;|([^)]+))\)/g,
+    (_, alt, angled, bare) => `<img src="${angled ?? bare}" alt="${alt}">`)
 
   // Links
-  result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  result = result.replace(/\[([^\]]+)\]\((?:&lt;(.*?)&gt;|([^)]+))\)/g,
+    (_, text, angled, bare) => `<a href="${angled ?? bare}">${text}</a>`)
 
   // Entities that landed in an attribute (link href, image src/alt) keep their
   // source spelling: an attribute can't hold the entity mark, and decoding
