@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { displayImageSrc } from '../../lib/localImages'
 
 interface ImageDialogProps {
   isOpen: boolean
@@ -112,7 +113,7 @@ export function ImageDialog({ isOpen, onClose, onSubmit, initialSrc = '', initia
               <>
                 <span className="text-sm text-gray-400 dark:text-gray-500">Loading...</span>
                 <img
-                  src={src.trim()}
+                  src={displayImageSrc(src.trim())}
                   alt={alt || 'Preview'}
                   className="hidden"
                   onLoad={(e) => {
@@ -126,7 +127,7 @@ export function ImageDialog({ isOpen, onClose, onSubmit, initialSrc = '', initia
             )}
             {previewStatus === 'loaded' && (
               <img
-                src={src.trim()}
+                src={displayImageSrc(src.trim())}
                 alt={alt || 'Preview'}
                 className="max-w-full max-h-full object-contain"
               />
